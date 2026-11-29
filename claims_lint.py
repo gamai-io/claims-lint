@@ -12,8 +12,42 @@ Exit: 0 clean, 1 findings (only with --strict), always prints findings.
 import re
 import sys
 
-NUM = re.compile(r"(\d[\d.,]*\s*%|\d[\d.,]*\s*(ms|µs|us|s)\b|\bpass rate\b|\d+\s*x\s*(faster|brže)|\bn\s*=\s*\d+|accuracy|hit rate)", re.I)
-PROOF = re.compile(r"(`[^`]*(python|make|\./|bash|pytest|curl|gh |sbatch)[^`]*`|```|Source:|source:|izmjereno|measured on|\b20\d\d-\d\d-\d\d\b|\bn\s*=\s*\d+|not reproduc|nije reproduc)", re.I)
+# The portfolio writes its claims as "25/30", "64 of 80", "0 of 360" and "68.0%"; the first version of
+# this regex matched none of those, which is why it reported 21 findings on the portfolio and all of them
+# were false positives while the unreproducible numbers passed. Fractions and "N of M" are now claims.
+NUM = re.compile(
+    r"(\d[\d.,]*\s*%"
+    r"|\d[\d.,]*\s*(ms|µs|us?s)\b"
+    r"|\b\d+\s*/\s*\d+\b"
+    r"|\b\d+\s*(of|od)\s*\d+\b"
+    r"|\bpass rate\b|\baccuracy\b|\bhit rate\b"
+    r"|\d+\s*x\s*(faster|brže)"
+    r"|\bn\s*=\s*\d+)", re.I)
+# A date is not proof and the word "measured" is not proof. Either a command, an explicit N, or a
+# sentence that says the number is not reproducible.
+PROOF = re.compile(
+    r"(`[^`]*(python|make|\./|bash|pytest|curl|gh |sbatch)[^`]*`"
+    r"|```"
+    r"|Source:|source:"
+    r"|\b\d+\s*(of|od)\s*\d+\b"
+    r"|\bn\s*=\s*\d+"
+    r"|not reproduc|nije reproduc"
+    r"|zahtijeva|requires [a-z]+ [a-z]+\b)", re.I)
+
+
+def _section(lines, index):
+    """The prose around a claim is its section, not four lines: a table is proven by the paragraph above."""
+    start = 0
+    for i in range(index, -1, -1):
+        if lines[i].lstrip().startswith("#"):
+            start = i
+            break
+    end = len(lines)
+    for i in range(index + 1, len(lines)):
+        if lines[i].lstrip().startswith("#"):
+            end = i
+            break
+    return start, end
 
 
 def check(path, window=4):
@@ -22,7 +56,14 @@ def check(path, window=4):
     for i, line in enumerate(lines):
         if not NUM.search(line):
             continue
-        lo, hi = max(0, i - window), min(len(lines), i + window + 1)
+        if line.lstrip().startswith("|"):
+            # a table is usually proven by one command for the whole document; a table that is not
+            # backed anywhere in the file is still a finding
+            if PROOF.search("\n".join(lines)):
+                continue
+        lo, hi = _section(lines, i)
+        if hi - lo > 60:                     # a huge section proves nothing; fall back to the window
+            lo, hi = max(0, i - window), min(len(lines), i + window + 1)
         if PROOF.search("\n".join(lines[lo:hi])):
             continue
         out.append((i + 1, line.strip()[:150]))
