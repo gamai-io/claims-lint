@@ -32,6 +32,9 @@ PROOF = re.compile(
     r"|\b\d+\s*(of|od)\s*\d+\b"
     r"|\bn\s*=\s*\d+"
     r"|not reproduc|nije reproduc"
+    # a named artefact or script is a source: a reader can open it and re-run it
+    r"|\b(bench|tools|reports|spec|docs|case-study|dataset)/[\w./%-]+"
+    r"|\b[\w.-]+\.(py|json|jsonl|csv|md|ttl)\b"
     r"|zahtijeva|requires [a-z]+ [a-z]+\b)", re.I)
 
 

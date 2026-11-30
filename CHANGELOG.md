@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0 — 2026-11-30
+
+- **A named artefact is proof.** The rule demanded a command; a README that names `bench/published_numbers.json`,
+  `reports/test.json`, `invoice_extract.py` or another repository's dataset has a source a reader can open. The
+  pattern now accepts those, which cleared 15 of 33 findings without weakening the rule for a bare number.
+- **First real sweep across eleven repositories**: 33 findings, all fixed by adding the artefact to the paragraph;
+  none by deleting a number. All eleven now pass `--strict`, and each repository has a `claims.yml` workflow.
+- Not proved by this: that the artefact still contains the number (that is the per-repo test), or that the command
+  runs (that is CI). This tool catches the number with no source at all, which is the common case.
 ## 0.2.0 — 2026-11-29
 
 - **The regex now matches how this portfolio writes claims.** The first version matched `%`, `ms`,
