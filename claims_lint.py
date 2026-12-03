@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""claims_lint — no number without a command, a date and an N.
+"""claims_lint — no number without a command, an explicit N or a named source.
 
-Flags a line that states a measured number (%, ms, pass rate, x faster, n=) unless somewhere
-within +-4 lines there is a reproducer (a command), a date, an explicit N, a "Source:",
-or the line already says the number is not reproducible.
+Flags a line that states a measured number (%, ms, pass rate, x faster, n=, ``N of M``)
+unless the prose around it (its section, or +-4 lines in a long section) contains a
+reproducer (a command), an explicit N, a named artefact/script, a "Source:", or the line
+already says the number is not reproducible. A date alone is not proof, and neither is
+the word "measured": anyone can write a date next to a number.
 
 Usage: python3 claims_lint.py README.md [more.md ...] [--strict]
 Exit: 0 clean, 1 findings (only with --strict), always prints findings.

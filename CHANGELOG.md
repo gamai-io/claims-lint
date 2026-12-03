@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1 — 2026-12-03
+
+- The test `test_a_date_nearby_is_accepted` still asserted the 0.1.x rule (a date counts as proof)
+  although 0.2.0 deliberately stopped accepting a date or the word "measured". It failed on every run
+  since. The test now asserts the shipped rule ("a date alone is flagged") and a second test covers
+  "a date plus a command is accepted"; the module docstring and README said "date" too and are corrected.
+- Repo names in the README were the pre-rename ones (`mandate`, `tripwire`, `sigil`); they now point at
+  `gama-mandate`, `gamai-tripwire`, `sigil-profile`, `gama-l`.
+
 ## 0.2.0 — 2026-11-30
 
 - **A named artefact is proof.** The rule demanded a command; a README that names `bench/published_numbers.json`,
@@ -9,7 +18,7 @@
   none by deleting a number. All eleven now pass `--strict`, and each repository has a `claims.yml` workflow.
 - Not proved by this: that the artefact still contains the number (that is the per-repo test), or that the command
   runs (that is CI). This tool catches the number with no source at all, which is the common case.
-## 0.2.0 — 2026-11-29
+## 0.2.0 — 2026-11-29 (regex rewrite; the artefact rule followed on 11-30)
 
 - **The regex now matches how this portfolio writes claims.** The first version matched `%`, `ms`,
   `x faster` and `n=` while every number here is written `25/30`, `64 of 80`, `0 of 360`; it reported 21

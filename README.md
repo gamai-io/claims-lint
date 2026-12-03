@@ -1,12 +1,14 @@
 # claims-lint
 
-Wired into eleven repositories (2026-11-30): `mandate`, `gamai-guard`, `tripwire`, `gamai-trust`,
-`proofgate-runtime`, `gamai-plugins`, `sigil`, `gama-lang`, `crossnode-bench`, `agent-authz-bench`, `floor-copilot`.
+Wired into eleven repositories (2026-11-30): `gama-mandate`, `gamai-guard`, `gamai-tripwire`,
+`gamai-trust`, `proofgate-runtime`, `gamai-plugins`, `sigil-profile`, `gama-l`, `crossnode-bench`,
+`agent-authz-bench`, `floor-copilot`.
 Every README passes `--strict`; the backlog went from 33 findings to 0, and each fix added the artefact the number
 came from rather than deleting the number.
 
 A number in a README is a promise. This linter flags measured figures (`%`, `ms`, `pass rate`,
-`n=`, `x faster`) that have **no reproducer, date or N** within ±4 lines.
+`n=`, `x faster`, `N of M`) that have **no command, explicit N or named source** in their section
+(±4 lines in a long section). A date alone is not proof, and neither is the word "measured".
 
 ```bash
 python3 claims_lint.py README.md            # report only

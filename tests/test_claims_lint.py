@@ -28,8 +28,14 @@ class Lint(unittest.TestCase):
         done = run("# speed\n\n`python3 bench.py`\nIt is 42% faster than the old version.\n")
         self.assertNotIn("42%", done.stdout)
 
-    def test_a_date_nearby_is_accepted(self):
+    def test_a_date_alone_is_flagged(self):
+        # 0.2.0 stopped accepting a date (or the word "measured") as proof; the
+        # test kept asserting the old rule and failed ever since.
         done = run("# speed\n\nMeasured on 2026-11-26: 42% faster.\n")
+        self.assertIn("42%", done.stdout)
+
+    def test_a_date_with_a_command_is_accepted(self):
+        done = run("# speed\n\nMeasured on 2026-11-26 with `python3 bench.py`: 42% faster.\n")
         self.assertNotIn("42%", done.stdout)
 
     def test_strict_exits_one_on_a_finding(self):
