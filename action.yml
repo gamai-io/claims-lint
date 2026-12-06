@@ -1,0 +1,31 @@
+name: claims-lint
+description: Flag measured numbers with no reproducer, no explicit N and no date
+author: GAMA TRADE
+branding:
+  icon: check-circle
+  color: gray
+inputs:
+  paths:
+    description: Files or globs to scan
+    required: false
+    default: "."
+  fail-on:
+    description: "error | warn | never"
+    required: false
+    default: "error"
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: pip install --quiet claims-lint==0.2.1
+    - shell: bash
+      env:
+        INPUT_PATHS: ${{ inputs.paths }}
+        INPUT_FAIL: ${{ inputs.fail-on }}
+      run: |
+        set +e
+        claims-lint $INPUT_PATHS
+        rc=$?
+        if [ "$INPUT_FAIL" = "never" ]; then exit 0; fi
+        if [ "$INPUT_FAIL" = "warn" ] && [ $rc -eq 1 ]; then exit 0; fi
+        exit $rc

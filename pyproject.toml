@@ -10,7 +10,6 @@ readme = "README.md"
 requires-python = ">=3.9"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
-classifiers = ["License :: OSI Approved :: Apache Software License"]
 
 [project.scripts]
 claims-lint = "claims_lint:main"

@@ -27,3 +27,21 @@ CI snippet:
 ```
 
 Apache-2.0.
+
+## Use it in CI
+
+```yaml
+- uses: gamai-io/claims-lint@v0.2.1
+  with:
+    paths: "docs README.md"
+    fail-on: error
+```
+
+Or directly:
+
+```bash
+pip install claims-lint==0.2.1
+claims-lint docs/ README.md
+```
+
+It exits non-zero when a measured number has no command, no explicit N and no date next to it.
