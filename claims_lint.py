@@ -75,7 +75,8 @@ def check(path, window=4):
     return out
 
 
-def main(argv):
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
     strict = "--strict" in argv
     files = [a for a in argv if not a.startswith("-")]
     total = 0

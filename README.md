@@ -28,10 +28,30 @@ CI snippet:
 
 Apache-2.0.
 
+## What it looks like
+
+```console
+$ claims-lint paper.md
+### paper.md  (1 bez dokaza)
+  14: Accuracy is 85.7 percent, much better than before.
+
+ukupno: 1 linija bez komande/datuma/N u 1 fajlova
+```
+
+A line passes when it carries a command or source reference and a date:
+
+```
+Accuracy 85.7% (src/bench.py --n 1581, 2026-12-06).      # passes
+not reproducible: 85.7% accuracy, hardware differs.      # passes — honesty is accepted
+```
+
+Exit code is 0 by default (report mode); `--strict` returns 1 when anything is flagged, which is
+what the GitHub Action uses.
+
 ## Use it in CI
 
 ```yaml
-- uses: gamai-io/claims-lint@v0.2.1
+- uses: gamai-io/claims-lint@v0.2.2
   with:
     paths: "docs README.md"
     fail-on: error
@@ -40,7 +60,7 @@ Apache-2.0.
 Or directly:
 
 ```bash
-pip install claims-lint==0.2.1
+pip install claims-lint==0.2.2
 claims-lint docs/ README.md
 ```
 
